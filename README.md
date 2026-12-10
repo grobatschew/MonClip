@@ -8,6 +8,8 @@ Warns when your next Auto Shot is late:
 
 Hunters only. English client. Needs SuperWoW or Quiver (see Modes).
 
+Created and tested on the Kronos V realm with the 1.12 client.
+
 ## Modes
 
 MonClip picks one at login and tells you in chat which (`/mclip status` repeats it).
