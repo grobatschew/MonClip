@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: MonClip
+## Notes: Hunter warning when a shot, movement or range delays your Auto Shot. Uses SuperWoW if present, otherwise Quiver.
+## Author: you
+## Version: 0.5.0
+## OptionalDeps: Quiver
+## SavedVariables: MonClipDB
+MonClip.lua
