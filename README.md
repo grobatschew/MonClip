@@ -80,3 +80,5 @@ delay without a map position (dungeons, raids) is called "Movement / unknown".
 ## Author
 
 Xermon of KronosV
+
+The code and this README were created by Claude, Anthropic's AI assistant.
