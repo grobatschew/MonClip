@@ -37,33 +37,46 @@ and does nothing.
 | `/mclip movement` | Movement warnings on/off (default on) |
 | `/mclip range` | Range warnings on/off (default on) |
 | `/mclip status` | Show which mode is running and what is reduced |
-| `/mclip debug` | Print cast events and timings |
+| `/mclip debug` | Print cast events, error texts and timings |
+
+`/monclip` works too.
 
 ## How it decides
 
-An Auto Shot is due one weapon speed after the previous one. If it arrives late, a
-shot spell that ran into the last 0.5 s of that cycle takes its share. The rest goes
-to range or movement, whichever was seen more while the shot was due.
+An Auto Shot is due one weapon speed after the previous one. If it arrives late, the latest
+shot spell is blamed for the part up to 0.5 s after that spell ended (a spell that ended more
+than 0.5 s before the shot was due costs nothing). The rest goes to range or movement,
+whichever was seen more from 0.5 s before the shot was due until it left. If neither was seen,
+the rest is not shown on screen (it is still passed to MonTalKombat as unknown).
 
-Line of sight, range and facing: when Auto Shot stops on its own because the game reports
-"Target not in line of sight", "Out of range" or a facing error, the shot time is kept. When you
-start shooting again, the whole time since the last shot counts as lost (`DELAYED  Range / LoS  +3.55s`). The game reports a stop out of range as just "Interrupted": MonClip counts that as `Range / LoS`: out of range and line of sight give the same message, so they are one cause. `/mclip debug` prints every error text it sees.
-A stop without such an error (you toggled it off, the target died) starts afresh,
-and so does a gap longer than 15 s.
+The range check while shooting needs Auto Shot on an action bar.
 
-Range warnings need Auto Shot on an action bar. Other causes (facing, line of sight)
-are not reported. Stopping Auto Shot or losing the target starts afresh.
+When Auto Shot stops on its own because the game reports "Target not in line of sight", "Out of
+range" or a facing error, the shot time is kept. When you start shooting again, the whole time
+since the last shot counts as lost (`DELAYED  Range / LoS  +3.55s` or `DELAYED  Facing  +1.10s`).
+The game reports a stop out of range as just "Interrupted", and out of range and line of sight
+give the same message, so MonClip counts both as one cause, `Range / LoS`. `/mclip debug` prints
+every error text it sees.
 
-## MonTalKombat link (0.3.0)
+A stop without such an error (you toggled it off, the target died) starts afresh, and so does a
+gap of more than 15 s after a shot was due.
 
-When MonTalKombat is installed, every late Auto Shot (0.02 s or more, whatever the warning
-minimum is) is also passed to it: the delay, and whether a shot spell, range, movement or an
-unknown cause explains it. MonTalKombat stores these with the fight and shows, per ability in
-its analysis window, how much Auto Shot time that ability cost. For its live log it also reports, once per late Auto Shot that reaches the warning minimum, the whole time lost since the previous Auto Shot and the causes.
+## MonTalKombat
 
-## For MonTalKombat (0.5.1)
+When MonTalKombat is installed, MonClip passes it:
 
-MonClip tells MonTalKombat which source measures your shots (SuperWoW, Quiver, or none, also none when Quiver's
-Auto Shot Timer module is off). MonTalKombat saves it with each fight: fights with a source show 0.00s where you did
-not clip, fights without one show "-". In Quiver mode delays under 0.05 s are not passed on (detection noise), and an
-unexplained delay without a map position (dungeons, raids) is called "Movement / unknown".
+- every late Auto Shot of 0.02 s or more, whatever the warning minimum is: the delay and its
+  cause (shot spell, range, facing, movement or unknown). MonTalKombat stores these with the
+  fight and shows, per ability in its analysis window, how much Auto Shot time that ability cost.
+- once per late Auto Shot that reaches the warning minimum, the whole time lost since the
+  previous Auto Shot and its causes, for MonTalKombat's live log.
+- at login, which source measures your shots: SuperWoW, Quiver, or none (also none when
+  Quiver's Auto Shot Timer module is off). Fights with a source show 0.00s where you did not
+  clip, fights without one show "-".
+
+In Quiver mode, delays under 0.05 s are not passed on (detection noise), and an unexplained
+delay without a map position (dungeons, raids) is called "Movement / unknown".
+
+## Author
+
+Xermon of KronosV
